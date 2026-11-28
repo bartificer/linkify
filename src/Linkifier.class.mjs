@@ -526,6 +526,12 @@ export class Linkifier {
             // fall back to extracting the title from the URL slug
             utilities.warn(`Falling back to de-slugifying URL (${err.message})`);
             ans.title = this.utilities.extractSlug(url, this.speciallyCapitalisedWords, this.smallWords) || 'Untitled';
+
+            // check the slug for known danger signs
+            if(ans.title.match(/[0-9]/)){
+                utilities.warn(`Check Numberic Value ⚠️`);
+            }
+
             return ans;
         }
         let $ = cheerio.load(webDownloadResponseBody);
