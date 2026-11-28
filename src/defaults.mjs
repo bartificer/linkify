@@ -138,6 +138,9 @@ export const speciallyCapitalisedWords = [
     'CIO',
     'CMO',
     'CISO',
+    'CEOs',
+    'DOJ',
+    'PoC',
 
     // tech jargon
     '3D',
@@ -179,5 +182,15 @@ export const speciallyCapitalisedWords = [
     'ChatGPT',
     'OpenAI',
     'GPT',
-    'EV'
+    'EV',
+    'RAMageddon',
+    'HomeView',
+    'WhatsApp',
+    'iMac',
+    'iWork',
+    'NFC',
+    'PROLED',
+    'OpenOffice',
+    'LibreOffice',
+    'CoreGraphics'
 ];
