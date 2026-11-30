@@ -180,6 +180,16 @@ export class Linkifier {
         };
 
         /**
+         * A mapping of fully qualified domain names to domain-specific warning messages.
+         * 
+         * @private
+         * @type {Object.<string, string>}
+         */
+        this._pageDataToDomainWarningMessages = {
+            '.' : '' // default to no warning for all domains
+        };
+
+        /**
          * The registered link templates.
          *
          * @private
@@ -493,6 +503,65 @@ export class Linkifier {
     }
 
     /**
+     * The mappings of domain names to warning messages.
+     * @readonly
+     * @type {Object<string, string>}
+     */
+    get domainToWarningMessageMappings(){
+        return {...this._pageDataToDomainWarningMessages};
+    }
+
+    /**
+     * Register a warning message for a given domain. This warning will be
+     * shown for all URLs on this domain and domain and all its subdomains.
+     *
+     * @param {string} domain - The fully qualified domain name for which this warning should be shown.
+     * @param {string} warningMessage - The warning message to show.
+     */
+    registerWarningMessage(domain, warningMessage){
+        // TO DO - add validation
+    
+        let fqdn = String(domain);
+        if(!fqdn.match(/[.]$/)){
+            fqdn += '.';
+        }
+        this._pageDataToDomainWarningMessages[fqdn] = new String(warningMessage);
+    }
+
+    /**
+     * Get the warning message for a given domain.
+     *
+     * Note that domains are searched from the subdomain up. For example, if passed
+     * the domain `www.bartificer.ie` the function will first look for a
+     * warning message for the domain `www.bartificer.ie`, if there's no warning
+     * message registered for that domain it will look for a warning message for the domain
+     * `bartificer.ie`, if there's no warning message for that domain either it will
+     * return the default warning message.
+     * 
+     * An empty string is returned when there is no warning message for a domain.
+     *
+     * @param {string} domain - The fully qualified domain name to get the warning message for.
+     * @returns {string}
+     */
+    getWarningMessageForDomain(domain){
+        // TO DO - add validation
+    
+        let fqdn = String(domain);
+        if(!fqdn.match(/[.]$/)){
+            fqdn += '.';
+        }
+    
+        // return the most exact match
+        while(fqdn.match(/[.][^.]+[.]$/)){
+            if(this._pageDataToDomainWarningMessages[fqdn]){
+                return this._pageDataToDomainWarningMessages[fqdn];
+            }
+            fqdn = fqdn.replace(/^[^.]+[.]/, '');
+        }
+        return this._pageDataToDomainWarningMessages['.'];
+    }
+
+    /**
      * Fetch the page data for a given URL.
      *
      * @async
@@ -506,6 +575,9 @@ export class Linkifier {
         // TO DO - add validation
         
         let ans = new PageData(url);
+        let $fqdn = ans.uri.hostname();
+        let $warningMessage = this.getWarningMessageForDomain($fqdn);
+
         
         // then try load the contents form the web
         let webDownloadResponseBody = '';
@@ -530,6 +602,11 @@ export class Linkifier {
             // check the slug for known danger signs
             if(ans.title.match(/[0-9]/)){
                 utilities.warn(`Check Numberic Value ⚠️`);
+            }
+
+            // check the domain for a warning message
+            if($warningMessage){
+                utilities.warn(`${$fqdn} ${$warningMessage} ⚠️`);
             }
 
             return ans;
@@ -562,6 +639,11 @@ export class Linkifier {
                 utilities.error(`${msg}: ${err.message}`);
                 throw new Error(msg, { cause: err });
             }
+        }
+
+        // check the domain for a warning message
+        if($warningMessage){
+            utilities.warn(`${$fqdn} ${$warningMessage} ⚠️`);
         }
 
         // return the answer

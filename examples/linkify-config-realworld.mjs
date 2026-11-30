@@ -160,6 +160,9 @@ linkifier.registerTransformer('sixcolors.com', transformers.mainHeading);
 linkifier.registerTransformer('theverge.com', transformers.mainHeading);
 linkifier.registerTransformer('wired.com', transformers.mainHeading);
 
+// register warning messages for domains that need them
+linkifier.registerWarningMessage('thehackernews.com', 'Truncates Slugs');
+
 //
 // ==== Customise the CLI ===
 //
