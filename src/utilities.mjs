@@ -205,17 +205,9 @@ export function escapeRegex(str) {
  * @returns {string} the original string with all occurrences of the words in the list capitalised as per the word list. All other capitatlisations will be left un-changed.
  * @see {@link module:defaults.speciallyCapitalisedWords} for the default list of custom capitalisations.
  */
-export function batchFixCustomWordCases(str, customCapWords = new Set()){
+export function batchFixCustomWordCases(str, customCapWords = defaults.speciallyCapitalisedWords){
     // coerce the first argument to a string
     let ans = String(str);
-
-    // resolve the custom capitalisation word list
-    if(arguments.length < 2){
-        // if none was passed, use the default list
-        customCapWords = new Set(defaults.speciallyCapitalisedWords);
-    } else {
-        // TO DO — add validation
-    }
 
     // build a mapping from the lower-case version of each word to custom version
     const lowerToCustomMap = {};
@@ -223,13 +215,15 @@ export function batchFixCustomWordCases(str, customCapWords = new Set()){
 
     // assemble an RE from all the words
     const sortedWords = Object.keys(lowerToCustomMap).sort((a, b) => b.length - a.length); // sort for efficiency
+    // An empty regular expression would match between every character.
+    if(sortedWords.length === 0) return ans;
     const wordRE = new RegExp(
         sortedWords.map(word => `\\b${escapeRegex(word)}\\b`).join('|'),
         'gi'
     );
 
     // replace all the matches at once using an anonymous function as the replacement
-    ans = str.replace(wordRE, match => lowerToCustomMap[match.toLowerCase()]);
+    ans = ans.replace(wordRE, match => lowerToCustomMap[match.toLowerCase()]);
 
     return ans;
 }
@@ -247,7 +241,7 @@ export function batchFixCustomWordCases(str, customCapWords = new Set()){
  * @see {@link module:defaults.speciallyCapitalisedWords} for the default list of custom capitalisations.
  * @see {@link module:title-case} for the Title Case module who's `titleCase()` function is used to convert to title case, and which has its own default list of small words that are preserved in lower case.
  */
-export function toTitleCase(str, customCapWords = new Set(), smallWords = new Set()){
+export function toTitleCase(str, customCapWords = undefined, smallWords = new Set()){
     // coerce the first argument to a string
     let ans = String(str);
 
@@ -275,7 +269,7 @@ export function toTitleCase(str, customCapWords = new Set(), smallWords = new Se
  * @see {@link module:defaults.speciallyCapitalisedWords} for the default list of custom capitalisations.
  * @see {@link toTitleCase} for the function used for the title-casing.
  */
-export function extractSlug(url, customCapWords = new Set(), smallWords = new Set()){
+export function extractSlug(url, customCapWords = undefined, smallWords = new Set()){
     // TO DO - add validation
 
     // example URLs to try support:
