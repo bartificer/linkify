@@ -31,6 +31,14 @@
  */
 
 /**
+ * An Open Graph property extracted from a meta tag in the document head.
+ * @typedef {Object} openGraphTag
+ * @property {string} property - The full property name, including the namespace.
+ * @property {string} content - The HTML-decoded content, without type conversion.
+ * @see {@link https://ogp.me/}
+ */
+
+/**
  * A tupple (array of length exactly two) for assigning a field filter to a template.
  * @typedef {Array} templateFieldFilterTuple
  * @property {"all"|"url"|"text"|"description"} 0 - the property the filter should be applied to.
@@ -45,6 +53,7 @@
  * @property {string} url - the URL for the link.
  * @property {string} text - the text for the link.
  * @property {string} description - a description for the link.
+ * @property {openGraphTag[]} openGraph - the page's Open Graph tags in document order.
  * @property {Object.<string, string>} extraFields - any extra fields extracted from the page source.
  * @property {Object} uri - the URL's components
  * @property {string} uri.hostname - the hostname part of the URL.
@@ -61,6 +70,7 @@
  * @property {string} url - the page's URL.
  * @property {string} title - the page's title.
  * @property {pageMetadataObject} metadata - the metadata extracted from the `<meta>` tags in the page's `<head>` tag.
+ * @property {openGraphTag[]} openGraph - the page's Open Graph tags in document order.
  * @property {string[]} topLevelHeadings - the text from the page's `<h1>` tags.
  * @property {string[]} secondaryHeadings - text from the page's `<h2>` tags.
  * @property {string} mainHeading - the text from the most semantically important heading that exists in the page.

@@ -424,6 +424,21 @@ linkifier.registerTransformer('pbs.bartificer.net', (pData) => {
 });
 ```
 
+Some publishers put a shorter headline in the [Open Graph](https://ogp.me/) title than in the browser title. To use that headline for one site, look up the first `og:title` in the page's `openGraph` array and fall back to the usual link text if it's missing.
+
+```javascript
+linkifier.registerTransformer('example.org', (pData) => {
+  const link = Linkifier.defaults.dataTransformer(pData);
+  const title = pData.openGraph.find(tag => tag.property === 'og:title');
+  if (title?.content) link.text = title.content;
+  return link;
+});
+```
+
+Each entry contains the full `property` and its `content` string from a `<meta>` tag in the document head. Tags stay in page order so you can tell which `og:image` an `og:image:alt` describes. The list also includes the protocol's object-specific properties, such as `article:author`. Run `linkify preview-page-data <url>` to see what a site provides.
+
+The linkifier passes the list on to `LinkData.openGraph` for use in templates. Pages without Open Graph tags give you an empty array. The default link text, description and URL remain unchanged.
+
 ### 3 — Custom Templates
 
 Custom templates are instances of the `LinkTemplate` class. Because templates are referenced by name, they need to be registered with the `Linkifier` instances under a particular name using the `.registerTemplate()` function.

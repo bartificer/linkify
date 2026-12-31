@@ -62,6 +62,12 @@ export class LinkData {
         this._description = '';
 
         /**
+         * @private
+         * @type {openGraphTag[]}
+         */
+        this._openGraph = [];
+
+        /**
          * An object to hold any extra fields extracted from the page by a field extractor function, indexed by field name.
          * @type {Object.<string, string>}
          * @private
@@ -121,6 +127,21 @@ export class LinkData {
     }
 
     /**
+     * The Open Graph tags passed through by the linkifier after transformation.
+     * Reading or assigning the list copies the tags in document order.
+     * @type {openGraphTag[]}
+     */
+    get openGraph(){
+        return this._openGraph.map(tag => ({...tag}));
+    }
+    set openGraph(tags){
+        this._openGraph = tags.map(({property, content}) => ({
+            property: String(property),
+            content: String(content)
+        }));
+    }
+
+    /**
      * The extra fields extracted from the page by an extra field extractor function, indexed by field name. If no field extractor was used, this will be an empty object.
      * 
      * Note that reading this property produces a shallow clone of the internal extra fields object, and that the values set for extra fields are coerced to strings with `String(value)`.
@@ -163,6 +184,7 @@ export class LinkData {
             url: this.url,
             text: this.text,
             description: this.description,
+            openGraph: this.openGraph,
             extraFields: this.extraFields,
             uri: URI.parse(this._uri.toString())
         };

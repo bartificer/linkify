@@ -623,6 +623,18 @@ export class Linkifier {
             metadata[metadataKey] = rawMetadata.hasOwnProperty(metadataKey) ? rawMetadata[metadataKey] : '';
         }
         ans.metadata = metadata;
+
+        // A flat dictionary would lose repeated values and the association
+        // between each image, video, or audio URL and its structured properties.
+        $('head > meta[property][content]').each(function(){
+            const $meta = $(this);
+            for(const property of $meta.attr('property').trim().split(/\s+/)){
+                if(/^(?:og|article|book|music|profile|video|payment):[\w-]+(?::[\w-]+)*$/.test(property)){
+                    ans.addOpenGraphTag(property, $meta.attr('content'));
+                }
+            }
+        });
+
         $('h1').each(function(){
             ans.h1($(this).text().trim());
         });
@@ -668,8 +680,9 @@ export class Linkifier {
         let linkData = null;
         try {
             linkData = this.getTransformerForDomain(pageData.uri.hostname())(pageData);
-            // pass through any extra fields that may exist
+            // Pass through the page's extra fields and Open Graph tags.
             linkData.extraFields = pageData.extraFields;
+            linkData.openGraph = pageData.openGraph ?? [];
         } catch (err) {
             const msg = "An error occurred while transforming the page data to link data";
             utilities.error(`${msg}: ${err.message}`);
