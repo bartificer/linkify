@@ -62,6 +62,12 @@ export class PageData {
          * @type {pageMetadataObject}
          */
         this._metadata = PageData.emptyPageMetadataObject;
+
+        /**
+         * @private
+         * @type {openGraphTag[]}
+         */
+        this._openGraph = [];
         
         /**
          * The section headings on the page as arrays of strings indexed by
@@ -174,6 +180,28 @@ export class PageData {
         }
     }
     
+    /**
+     * A copy of the page's Open Graph tags, in document order. Use
+     * `.find()` for the first value of a property or `.filter()` for all of them.
+     * @type {openGraphTag[]}
+     * @readonly
+     * @see {@link https://ogp.me/#array}
+     */
+    get openGraph(){
+        return this._openGraph.map(tag => ({...tag}));
+    }
+
+    /**
+     * Append an Open Graph tag, retaining repeated and structured properties.
+     * @param {string} property - The complete property name, e.g. `og:image:alt`.
+     * @param {string} content - The value of the tag's content attribute.
+     * @returns {module:page-data.PageData} The page data for chaining.
+     */
+    addOpenGraphTag(property, content){
+        this._openGraph.push({property: String(property), content: String(content)});
+        return this;
+    }
+
     /**
      * The page's primary and secondary headings.
      * @type {Object}
@@ -326,6 +354,7 @@ export class PageData {
             url: this.url,
             title: this.title,
             metadata: this.metadata,
+            openGraph: this.openGraph,
             topLevelHeadings: this.topLevelHeadings,
             secondaryHeadings: this.secondaryHeadings,
             mainHeading: this.mainHeading,
