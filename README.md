@@ -539,4 +539,6 @@ The actual source code is located in the `./src` folder; the files in the `dist`
 npm run build
 ```
 
+To add or correct a built-in spelling (for example, `iPhone`), edit [the default word list](./src/speciallyCapitalisedWords.json). Keep one spelling per entry; existing users can still override these defaults in their own configuration.
+
 Finally, care has been taken to document the code in great detail using [JSDoc](https://jsdoc.app). If you make changes, please ensure you also update the JSDoc documentation comments!
