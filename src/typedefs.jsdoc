@@ -31,6 +31,40 @@
  */
 
 /**
+ * An Open Graph metadata object as defined by the Open Graph protocol.
+ *
+ * The keys are the protocol's property names with the leading `og:` prefix stripped, so the basic `og:title` property is stored under the key `title`, and the structured `og:image:width` property under the key `image:width`. Every standard property is always present, with properties that were not found on the page set to an empty string. Any non-standard `og:` properties found on the page are also included.
+ * @typedef {Object<string, string>} openGraphObject
+ * @property {string} title - the `og:title` property, a title for the object, e.g. the page's title.
+ * @property {string} type - the `og:type` property, the object's type, e.g. `website` or `article`.
+ * @property {string} image - the `og:image` property, the URL of an image representing the object.
+ * @property {string} url - the `og:url` property, the canonical URL of the object.
+ * @property {string} description - the `og:description` property, a one to two sentence description of the object.
+ * @property {string} site_name - the `og:site_name` property, the name of the overall site the object belongs to.
+ * @property {string} locale - the `og:locale` property, the object's locale in the format `language_TERRITORY`.
+ * @property {string} locale:alternate - the `og:locale:alternate` property, the first alternate locale found.
+ * @property {string} determiner - the `og:determiner` property, a word that appears before the object's title.
+ * @property {string} audio - the `og:audio` property, the URL of an audio file related to the object.
+ * @property {string} video - the `og:video` property, the URL of a video file related to the object.
+ * @property {string} image:url - the `og:image:url` property, an alternate way to specify `og:image`.
+ * @property {string} image:secure_url - the `og:image:secure_url` property, a secure (HTTPS) URL for the image.
+ * @property {string} image:type - the `og:image:type` property, the image's MIME type.
+ * @property {string} image:width - the `og:image:width` property, the image's width in pixels.
+ * @property {string} image:height - the `og:image:height` property, the image's height in pixels.
+ * @property {string} image:alt - the `og:image:alt` property, a description of the image for the visually impaired.
+ * @property {string} audio:url - the `og:audio:url` property, an alternate way to specify `og:audio`.
+ * @property {string} audio:secure_url - the `og:audio:secure_url` property, a secure (HTTPS) URL for the audio file.
+ * @property {string} audio:type - the `og:audio:type` property, the audio file's MIME type.
+ * @property {string} video:url - the `og:video:url` property, an alternate way to specify `og:video`.
+ * @property {string} video:secure_url - the `og:video:secure_url` property, a secure (HTTPS) URL for the video file.
+ * @property {string} video:type - the `og:video:type` property, the video file's MIME type.
+ * @property {string} video:width - the `og:video:width` property, the video's width in pixels.
+ * @property {string} video:height - the `og:video:height` property, the video's height in pixels.
+ * @property {string} video:alt - the `og:video:alt` property, a description of the video for the visually impaired.
+ * @see {@link https://ogp.me} for the Open Graph protocol specification.
+ */
+
+/**
  * A tupple (array of length exactly two) for assigning a field filter to a template.
  * @typedef {Array} templateFieldFilterTuple
  * @property {"all"|"url"|"text"|"description"} 0 - the property the filter should be applied to.
@@ -46,6 +80,7 @@
  * @property {string} text - the text for the link.
  * @property {string} description - a description for the link.
  * @property {Object.<string, string>} extraFields - any extra fields extracted from the page source.
+ * @property {openGraphObject} openGraph - the Open Graph metadata extracted from the `<meta property="og:…">` tags in the page's `<head>` tag.
  * @property {Object} uri - the URL's components
  * @property {string} uri.hostname - the hostname part of the URL.
  * @property {string} uri.path - the path part of the UL, `/` for an empty path.
@@ -61,6 +96,7 @@
  * @property {string} url - the page's URL.
  * @property {string} title - the page's title.
  * @property {pageMetadataObject} metadata - the metadata extracted from the `<meta>` tags in the page's `<head>` tag.
+ * @property {openGraphObject} openGraph - the Open Graph metadata extracted from the `<meta property="og:…">` tags in the page's `<head>` tag.
  * @property {string[]} topLevelHeadings - the text from the page's `<h1>` tags.
  * @property {string[]} secondaryHeadings - text from the page's `<h2>` tags.
  * @property {string} mainHeading - the text from the most semantically important heading that exists in the page.

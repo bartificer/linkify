@@ -10,6 +10,7 @@
  * @requires module:urijs
  */
 import {default as URI} from 'urijs';
+import * as openGraphMeta from './openGraph.mjs';
 
 /**
  * The information extracted from web pages that can be used to render a link.
@@ -31,6 +32,15 @@ export class PageData {
             keywords: [],
             publisher: ''
         };
+    }
+
+    /**
+     * A new empty Open Graph metadata object, i.e. one with every standard Open Graph property set to an empty string.
+     * @readonly
+     * @type {openGraphObject}
+     */
+    static get emptyOpenGraphObject(){
+        return openGraphMeta.emptyOpenGraphObject();
     }
 
     /**
@@ -62,7 +72,15 @@ export class PageData {
          * @type {pageMetadataObject}
          */
         this._metadata = PageData.emptyPageMetadataObject;
-        
+
+        /**
+         * The page's Open Graph metadata
+         *
+         * @private
+         * @type {openGraphObject}
+         */
+        this._openGraph = PageData.emptyOpenGraphObject;
+
         /**
          * The section headings on the page as arrays of strings indexed by
          * `h1` and `h2`.
@@ -173,7 +191,38 @@ export class PageData {
             throw new TypeError('metadata must be a dictionary object with string keys and string values, except for the key keywords which should be an array of strings');
         }
     }
-    
+
+    /**
+     * The page's Open Graph metadata from the page's HTML header.
+     *
+     * Open Graph metadata is stored in `<meta>` tags with a `property` attribute starting with `og:`, e.g. `<meta property="og:title" content="…">`. The leading `og:` is stripped from all property names, so the basic `og:title` property becomes `title`, and the structured `og:image:width` property becomes `image:width`.
+     *
+     * All the standard Open Graph properties defined by the protocol are always present, with any that were not found on the page set to an empty string. Any non-standard `og:` properties found in the page's `<head>` are also included.
+     *
+     * Note that reading this property produces a shallow clone of the internal Open Graph object. When setting this property the internal object is first reset to all the standard properties set to empty strings, and then populated from the passed object. Keys may be passed with or without the `og:` prefix, and all values are coerced to strings with `String(value)`.
+     * @type {openGraphObject}
+     * @default {} (all standard properties set to empty strings)
+     * @throws {TypeError} if an attempt is made to set this property to a non-object value.
+     * @see {@link https://ogp.me} for the Open Graph protocol specification.
+     */
+    get openGraph(){
+        return { ...this._openGraph }; // shallow clone is OK since values are coerced to strings by the setter
+    }
+    set openGraph(openGraph){
+        if(typeof openGraph === 'object' && openGraph !== null){
+            const normalisedOpenGraph = PageData.emptyOpenGraphObject;
+            for (let [key, value] of Object.entries(openGraph)) {
+                const propertyName = openGraphMeta.normaliseOpenGraphPropertyName(key);
+                if(propertyName){
+                    normalisedOpenGraph[propertyName] = value === undefined || value === null ? '' : String(value);
+                }
+            }
+            this._openGraph = normalisedOpenGraph;
+        } else {
+            throw new TypeError('openGraph must be a dictionary object with string keys and string values');
+        }
+    }
+
     /**
      * The page's primary and secondary headings.
      * @type {Object}
@@ -326,6 +375,7 @@ export class PageData {
             url: this.url,
             title: this.title,
             metadata: this.metadata,
+            openGraph: this.openGraph,
             topLevelHeadings: this.topLevelHeadings,
             secondaryHeadings: this.secondaryHeadings,
             mainHeading: this.mainHeading,

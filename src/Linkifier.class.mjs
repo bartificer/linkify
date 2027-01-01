@@ -22,6 +22,7 @@
 import { PageData } from './PageData.class.mjs';
 import { LinkData } from './LinkData.class.mjs';
 import { LinkTemplate } from './LinkTemplate.class.mjs';
+import * as openGraphMeta from './openGraph.mjs';
 import * as utilities from "./utilities.mjs";
 import * as defaults from "./defaults.mjs";
 import fs from 'node:fs/promises';
@@ -564,6 +565,8 @@ export class Linkifier {
     /**
      * Fetch the page data for a given URL.
      *
+     * In addition to the page's title and headings, the standard `<meta name="…">` metadata and any Open Graph metadata from the `<meta property="og:…">` tags in the page's `<head>` are extracted. If the page cannot be fetched the title is derived from the URL slug instead, and both the metadata and the Open Graph metadata are left empty.
+     *
      * @async
      * @param {string} url - The URL to fetch the page data for.
      * @param {extraFieldsExtractorFunction} [extraFieldsExtractor] - An optional function to extract additional fields from the web page DOM object.
@@ -623,6 +626,24 @@ export class Linkifier {
             metadata[metadataKey] = rawMetadata.hasOwnProperty(metadataKey) ? rawMetadata[metadataKey] : '';
         }
         ans.metadata = metadata;
+
+        // extract any Open Graph metadata from the meta tags in the page's head
+        const rawOpenGraph = {};
+        $('head meta[property]').each(function(){
+            const $meta = $(this);
+            const property = $meta.attr('property');
+            const content = $meta.attr('content');
+            if(!openGraphMeta.isOpenGraphProperty(property) || typeof content === 'undefined'){
+                return; // ignore tags that don't contain Open Graph properties, and tags without content
+            }
+            const propertyName = openGraphMeta.normaliseOpenGraphPropertyName(property);
+            if(!propertyName || Object.prototype.hasOwnProperty.call(rawOpenGraph, propertyName)){
+                return; // ignore empty property names, and keep only the first value for each property
+            }
+            rawOpenGraph[propertyName] = String(content).trim();
+        });
+        ans.openGraph = rawOpenGraph;
+
         $('h1').each(function(){
             ans.h1($(this).text().trim());
         });
@@ -652,6 +673,8 @@ export class Linkifier {
 
     /**
      * Transform a given `PageData` object into a `LinkData` object using the appropriate transformer.
+     *
+     * Note that the page data's `extraFields` and `openGraph` are copied onto the resulting `LinkData` object after the transformer has run, so they are always available to templates.
      * @param {module:page-data.PageData} pageData - the page data to transform.
      * @returns {module:link-data.LinkData}
      * @throws {TypeError} A TypeError is thrown if parameters are missing or invalid.
@@ -670,6 +693,8 @@ export class Linkifier {
             linkData = this.getTransformerForDomain(pageData.uri.hostname())(pageData);
             // pass through any extra fields that may exist
             linkData.extraFields = pageData.extraFields;
+            // pass through any Open Graph metadata that may exist
+            linkData.openGraph = pageData.openGraph;
         } catch (err) {
             const msg = "An error occurred while transforming the page data to link data";
             utilities.error(`${msg}: ${err.message}`);
